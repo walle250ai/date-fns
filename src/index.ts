@@ -110,6 +110,7 @@ export * from "./intlFormat/index.ts";
 export * from "./intlFormatDistance/index.ts";
 export * from "./isAfter/index.ts";
 export * from "./isBefore/index.ts";
+export * from "./isBusinessDay/index.ts";
 export * from "./isDate/index.ts";
 export * from "./isEqual/index.ts";
 export * from "./isExists/index.ts";
