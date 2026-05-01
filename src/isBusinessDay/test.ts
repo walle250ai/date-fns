@@ -34,6 +34,70 @@ describe("isBusinessDay", () => {
     expect(result).toBe(false);
   });
 
+  describe("holidays", () => {
+    it("returns false if the given date is a weekday but in the holidays list", () => {
+      const result = isBusinessDay(new Date(2024, 0 /* Jan */, 1), {
+        holidays: [new Date(2024, 0, 1)],
+      });
+      expect(result).toBe(false);
+    });
+
+    it("returns false if the given date is a weekend and also in the holidays list", () => {
+      const result = isBusinessDay(new Date(2024, 0 /* Jan */, 6), {
+        holidays: [new Date(2024, 0, 6)],
+      });
+      expect(result).toBe(false);
+    });
+
+    it("behaves the same as without holidays when an empty holidays array is passed", () => {
+      expect(
+        isBusinessDay(new Date(2014, 8 /* Sep */, 22), { holidays: [] }),
+      ).toBe(true);
+      expect(
+        isBusinessDay(new Date(2014, 9 /* Oct */, 4), { holidays: [] }),
+      ).toBe(false);
+    });
+
+    it("ignores time components when comparing dates", () => {
+      const result = isBusinessDay(new Date(2024, 0 /* Jan */, 1, 14, 30, 0), {
+        holidays: [new Date(2024, 0, 1, 9, 0, 0)],
+      });
+      expect(result).toBe(false);
+    });
+
+    it("accepts timestamps in the holidays list", () => {
+      const result = isBusinessDay(new Date(2024, 0 /* Jan */, 1), {
+        holidays: [new Date(2024, 0, 1).getTime()],
+      });
+      expect(result).toBe(false);
+    });
+
+    it("accepts date strings in the holidays list", () => {
+      const result = isBusinessDay(new Date(2024, 0 /* Jan */, 1), {
+        holidays: ["2024-01-01"],
+      });
+      expect(result).toBe(false);
+    });
+
+    it("returns true if the given date is a weekday and not in the holidays list", () => {
+      const result = isBusinessDay(new Date(2024, 0 /* Jan */, 2), {
+        holidays: [new Date(2024, 0, 1)],
+      });
+      expect(result).toBe(true);
+    });
+
+    it("checks against multiple holidays", () => {
+      const result = isBusinessDay(new Date(2024, 0 /* Jan */, 1), {
+        holidays: [
+          new Date(2023, 11, 25),
+          new Date(2024, 0, 1),
+          new Date(2024, 0, 15),
+        ],
+      });
+      expect(result).toBe(false);
+    });
+  });
+
   describe("context", () => {
     it("allows to specify the context", () => {
       expect(
@@ -56,6 +120,21 @@ describe("isBusinessDay", () => {
           in: tz("America/New_York"),
         }),
       ).toBe(false);
+    });
+
+    it("allows to specify the context with holidays", () => {
+      expect(
+        isBusinessDay("2024-01-01T15:00:00Z", {
+          in: tz("Asia/Singapore"),
+          holidays: ["2024-01-01"],
+        }),
+      ).toBe(false);
+      expect(
+        isBusinessDay("2024-01-01T16:00:00Z", {
+          in: tz("Asia/Singapore"),
+          holidays: ["2024-01-03"],
+        }),
+      ).toBe(true);
     });
 
     it("doesn't enforce argument and context to be of the same type", () => {
